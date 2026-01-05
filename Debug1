@@ -1,0 +1,62 @@
+// Procurement Form Validation (FIXED VERSION)
+function validateProcurement(formData) {
+  // Use a try-catch block to handle potential runtime errors gracefully
+  try {
+    let errors = []; // Bug 1: Missing semicolon fixed
+
+    // Bug 2: Logical error corrected (tonnage should not be less than 1000kg, so must be >= 1000)
+    if (formData.tonnage < 1000) {
+      errors.push("Tonnage must not be less than 1000kg");
+    }
+
+    // Bug 3: Runtime error handled by try-catch (if formData.dealer or formData.dealer.name is undefined)
+    if (formData.dealer.name.length < 2) {
+      errors.push("Dealer name too short");
+    }
+
+    // Bug 4: Logical error corrected (cost should be numeric, check minimum value, not length)
+    // Assuming cost is a number and minimum cost is 10000 (5 digits minimum, e.g., 10000)
+    if (formData.cost < 10000) {
+      errors.push("Cost must be at least 10000");
+    }
+
+    // Bug 5: Syntax error corrected (assignment `=` changed to comparison `===`)
+    if (formData.type === "") {
+      errors.push("Type cannot be empty");
+    }
+
+    return errors;
+
+  } catch (error) {
+    // Handle the runtime error gracefully and return an appropriate error message
+    console.error("A runtime error occurred:", error.message);
+    return ["An unexpected error occurred during validation. Please check your inputs, especially the dealer information."];
+  }
+}
+
+// Example usage and testing:
+const validData = {
+  tonnage: 1500,
+  dealer: { name: "Karibu Supplies" },
+  cost: 25000,
+  type: "Groceries"
+};
+
+const invalidData = {
+  tonnage: 500,
+  dealer: { name: "A" },
+  cost: 1000,
+  type: ""
+};
+
+const runtimeErrorData = {
+  tonnage: 1200,
+  cost: 20000,
+  type: "Produce"
+  // dealer object is missing, which would cause a runtime error in original code
+};
+
+
+console.log("Valid data errors:", validateProcurement(validData));
+console.log("Invalid data errors:", validateProcurement(invalidData));
+console.log("Runtime error data result:", validateProcurement(runtimeErrorData));
